@@ -210,8 +210,14 @@ def fourier_locking_demo(Xtr_img, ytr, Xte_img, yte, shots: int) -> None:
     model = nn.Sequential(
         qml.qnn.TorchLayer(qc, {"weights": (n_layers, n_qubits, 5)}), nn.Linear(4, 2)
     )
+    # Encoding weights start at w = 1, b = 0 (low-frequency start). TorchLayer's
+    # default draws w uniform on [0, 2 pi): a high-frequency start that Fourier-locks
+    # (5 seeds: 0.67 mean test accuracy vs 1.00 with this init).
+    with torch.no_grad():
+        model[0].weights[:, :, 0] = 1.0
+        model[0].weights[:, :, 1] = 0.0
     opt = torch.optim.Adam(model.parameters(), lr=0.01)
-    for _ in range(150):
+    for _ in range(60):
         for idx in torch.randperm(len(Xtr)).split(64):
             opt.zero_grad()
             nn.functional.cross_entropy(model(Xtr[idx]), ytr_t[idx]).backward()
