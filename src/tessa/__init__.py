@@ -38,8 +38,9 @@ Sub-modules: :mod:`tessa.codec` (the protocol, and saving encodings as JSON),
 :mod:`tessa.core` (geometry/modes/circuit/decoder), :mod:`tessa.graph`,
 :mod:`tessa.serialize`, :mod:`tessa.backends` (samplers), :mod:`tessa.noise`,
 :mod:`tessa.transforms` and :mod:`tessa.postprocess` (classical conditioning,
-dynamic range recovery), :mod:`tessa.symbols` (symbol alphabets, e.g. genetic
-sequences), :mod:`tessa.apps` (MIDI, wavetable), :mod:`tessa.hardware` (the
+dynamic range recovery), :mod:`tessa.edges` (readout-free edge maps from the
+address qubits, a first layer for downstream classifiers), :mod:`tessa.symbols`
+(symbol alphabets, e.g. genetic sequences), :mod:`tessa.apps` (MIDI, wavetable), :mod:`tessa.hardware` (the
 hardware-package tool and chip calibration snapshots) and :mod:`tessa.data`
 (locating ``data/`` and ``results/`` in the repository). Nothing is
 provider-specific outside :mod:`tessa.backends.ibm` and :mod:`tessa.hardware`.
@@ -92,6 +93,12 @@ from .core import (
     rectangular_layout,
 )
 from .data import data_dir, data_path, repo_root, results_dir
+from .edges import (
+    AngleScaler,
+    EdgeFeatureExtractor,
+    EdgeMaps,
+    extract_edges,
+)
 from .graph import (
     TessaGraph,
     graph_capacity,
@@ -146,8 +153,11 @@ __all__ = [
     "NATIVE_BASIS",
     "SYMBOL_SCHEMES",
     "WARP_NAMES",
+    "AngleScaler",
     "DataGroup",
     "DeviceSampler",
+    "EdgeFeatureExtractor",
+    "EdgeMaps",
     "Encoding",
     "FieldPrep",
     "Lattice",
@@ -180,6 +190,7 @@ __all__ = [
     "encode_symbols",
     "encoding_coupling_map",
     "encoding_edges",
+    "extract_edges",
     "fake_sampler",
     "flat_to_image",
     "get_warp",

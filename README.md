@@ -147,6 +147,7 @@ figures/paper/         the figures and LaTeX inputs as published, for comparison
 figures/               figures written by the notebooks and the script (git-ignored)
 notebooks/             reproduce_paper, quickstart, rerun_from_raw
 scripts/               make_all_figures.py
+examples/              edge_first_layer.py (readout-free edge features, not part of the paper)
 tests/                 library tests, paper numbers, stored results, notebooks (slow)
 CREDITS.md             artists and data sources
 uv.lock                the tested environment (uv sync)
@@ -172,6 +173,34 @@ print(
 `decode` any SamplerV2-like object (noiseless Aer, calibrated noise models of fake
 backends, or `tessa.backends.ibm_sampler` for hardware). See
 `notebooks/quickstart.ipynb`.
+
+## Readout-free edge features (beyond the paper)
+
+`tessa.edges` measures **only the address qubits** of 2x2-patch cells and reads image
+differences from their coherences, with no pixel decoding. The six off-diagonals of a
+cell's address matrix are the six pixel pairs of the patch; the two diagonal ones
+(two-address correlators) complete the 8-neighbourhood. Two cell kinds:
+
+* `kind="amplitude"`: Tessa's `RY` cell (the physics of Fig. 9). Real coherences give
+  `|difference|`: gradient magnitude, Roberts, structure tensor, orientation.
+  Settings `XX, YY, XZ, ZX`.
+* `kind="phase"`: the same multiplexer with `RZ` on a data qubit left in `|0>`
+  (phase kickback). Pure address state, signed differences, exact 3x3 Sobel and
+  8-neighbour Laplacian. Settings `XZ, YZ, ZX, ZY`.
+
+```python
+from tessa.edges import EdgeFeatureExtractor, AngleScaler, extract_edges, sobel
+
+m = extract_edges(image, kind="phase", shots=1024)  # or sampler=... for circuits
+gx, gy = sobel(m)
+X = EdgeFeatureExtractor(features=("magnitude", "orientation"), grid=(2, 2)).transform(images)
+X_dru = AngleScaler().fit_transform(X)  # [-pi, pi] inputs for a DRU classifier
+```
+
+`examples/edge_first_layer.py` runs it on QCAT, shows that the diagonals separate
+45 and 135 degree edges (which horizontal and vertical pairs cannot), and feeds the
+features to the 4-qubit DRU-PQC of the Fourier Locking study (needs `torch` and
+`pennylane`).
 
 ## Data and hardware runs
 
